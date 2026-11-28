@@ -264,12 +264,13 @@ function rtStream(sc) {
   const aud = sc.a === null ? 'Audience: not enough ratings yet' : `Audience (Popcornmeter): ${sc.a}%${sc.ac ? ', Verified Hot' : ''}${sc.an ? ` from ${sc.an.replace(/ Ratings?$/i, '').toLowerCase()} ratings` : ''}`;
   const short = `🍅 ${sc.c === null ? '--' : sc.c + '%'}   🍿 ${sc.a === null ? '--' : sc.a + '%'}`;
   const desc = `${short}\n${crit}\n${aud}\nChecked ${fmtDate(sc.t)}`;
-  return { name: 'Rotten\nTomatoes', title: desc, description: desc, externalUrl: `${RT_BASE}/${sc.rt}` };
+  return { name: 'Rotten\nTomatoes', description: desc, externalUrl: `${RT_BASE}/${sc.rt}` };
 }
 
+// Only send "description": Stremio reads "title" as the same field, and having both makes it reject the response.
 function imdbStream(lines, url) {
   const desc = lines.join('\n');
-  return { name: 'IMDb', title: desc, description: desc, externalUrl: url };
+  return { name: 'IMDb', description: desc, externalUrl: url };
 }
 
 function writeJson(rel, obj) {
