@@ -21,7 +21,7 @@ GitHub Actions runs `build.js` every 6 hours. Nothing runs on your computer and 
 
 1. Downloads IMDb's daily ratings files.
 2. Links IMDb titles to Rotten Tomatoes pages through Wikidata, or by searching RT when Wikidata has no link.
-3. Re-checks RT scores on a schedule: titles from this year or last are checked daily, the last few years weekly, older titles about every six weeks. Each tile says when it was last checked.
+3. Re-checks RT scores on a schedule: anything that appeared on RT in the last three weeks is checked every run (every 6 hours), the rest of this year's and last year's titles daily, the last few years weekly, and older titles about every six weeks. Each tile says when it was last checked.
 4. Publishes the result to GitHub Pages.
 
 To rebuild right away, go to the Actions tab, pick "Build and publish add-on", and click "Run workflow".
