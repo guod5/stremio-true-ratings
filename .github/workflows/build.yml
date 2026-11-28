@@ -1,0 +1,57 @@
+name: Build and publish add-on
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+    inputs:
+      rt_minutes:
+        description: "Minutes to spend checking Rotten Tomatoes"
+        default: "45"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: rt-cache-${{ github.run_id }}
+          restore-keys: rt-cache-
+      - run: node build.js
+        env:
+          RT_MINUTES: ${{ inputs.rt_minutes || '45' }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      # GitHub pauses scheduled runs after 60 quiet days; this keeps the schedule on
+      - name: Keep schedule enabled
+        run: gh workflow enable build.yml --repo "$GITHUB_REPOSITORY" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
